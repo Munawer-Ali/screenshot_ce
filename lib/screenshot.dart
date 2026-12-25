@@ -75,8 +75,9 @@ class ScreenshotController {
             findRenderObject as RenderRepaintBoundary;
         BuildContext? context = _containerKey.currentContext;
         if (pixelRatio == null) {
-          if (context != null)
-            pixelRatio = pixelRatio ?? MediaQuery.of(context).devicePixelRatio;
+          if (context != null) {
+            pixelRatio = MediaQuery.of(context).devicePixelRatio;
+          }
         }
         ui.Image image = await boundary.toImage(pixelRatio: pixelRatio ?? 1);
         return image;
@@ -154,10 +155,9 @@ class ScreenshotController {
       child = MediaQuery(data: MediaQueryData.fromView(view), child: child);
     }
 
-    final TextDirection textDirection = (context != null
-            ? Directionality.maybeOf(context)
-            : null) ??
-        TextDirection.ltr;
+    final TextDirection textDirection =
+        (context != null ? Directionality.maybeOf(context) : null) ??
+            TextDirection.ltr;
 
     // Capture at the screen density by default so the result is sharp.
     final double effectivePixelRatio = pixelRatio ?? view.devicePixelRatio;
