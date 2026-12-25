@@ -1,3 +1,28 @@
+# screenshot_ce
+
+[![pub package](https://img.shields.io/pub/v/screenshot_ce.svg)](https://pub.dev/packages/screenshot_ce)
+
+A maintained fork of [screenshot](https://pub.dev/packages/screenshot) by Sachin Ganesh. Capture any widget as an image, even widgets that are not on screen. The original has not been updated since May 2024; this fork keeps the same API and fixes memory leaks and blurry long captures.
+
+## Switching from screenshot
+
+```yaml
+dependencies:
+  screenshot_ce: ^3.1.0
+```
+
+```dart
+import 'package:screenshot_ce/screenshot.dart';
+```
+
+## What's fixed in this fork
+
+- **Memory leaks:** `captureFromWidget` now disposes the off-screen widget tree and intermediate images
+- **Sharp long screenshots:** `captureFromLongWidget` / `captureFromWidget` use the device pixel ratio by default instead of 1x
+- Widgets that use `MediaQuery.of(context)` work in `captureFromWidget` without passing a `context`
+- `captureAndSave` returns `null` instead of throwing when the capture fails
+- Uses the app's text direction (RTL) when you pass a `context`
+
  <img src="https://github.com/SachinGanesh/screenshot/raw/master/assets/sc.png" alt="screenshot"/>
 
 A simple package to capture widgets as Images. Now you can also capture the widgets that are not rendered on the screen!
@@ -215,3 +240,20 @@ screenshotController.capture(delay: Duration(milliseconds: 10))
 ## Known Issues
 - **`Platform Views are not supported. (Example: Google Maps, Camera etc)`[issue](https://github.com/flutter/flutter/issues/83856)**
 ---
+
+## FAQ
+
+**Is the screenshot package still maintained?**
+The original `screenshot` package has not had a release since May 2024. `screenshot_ce` is a maintained fork with the same API.
+
+**Why is my captureFromLongWidget image blurry?**
+In `screenshot` it captured at pixel ratio 1. `screenshot_ce` uses the device pixel ratio by default, or pass `pixelRatio` yourself.
+
+**captureFromWidget uses a lot of memory?**
+`screenshot` never disposed the off-screen widget tree. `screenshot_ce` unmounts it after every capture.
+
+**Can it capture platform views (WebView, Google Maps, ads)?**
+No. Flutter can't read pixels of platform views ([flutter#25306](https://github.com/flutter/flutter/issues/25306)), this applies to every screenshot package.
+
+**Where do I report bugs?**
+On the [issue tracker](https://github.com/Munawer-Ali/screenshot_ce/issues).

@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:screenshot/screenshot.dart';
+import 'package:screenshot_ce/screenshot.dart';
 
 class _DisposeTracker extends StatefulWidget {
   const _DisposeTracker({required this.onDispose});

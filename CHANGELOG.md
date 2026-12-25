@@ -1,3 +1,14 @@
+## 3.1.0
+
+First release as `screenshot_ce`, a maintained fork of `screenshot` 3.0.0.
+
+- Fixed memory leak: the off-screen tree used by `captureFromWidget` is unmounted after capture, intermediate images are disposed.
+- `captureFromWidget` / `captureFromLongWidget` capture at the device pixel ratio by default (was 1x, blurry).
+- `MediaQuery` is available to captured widgets when no `context` is passed.
+- Ambient `Directionality` is used when a `context` is passed.
+- `captureAndSave` returns `null` when the capture fails.
+- `Screenshot` widget uses the current controller after a rebuild.
+
 ## [3.0.0] - 14/05/2024
 * Make API Changes compatible with Flutter 3.22.0
 * BREAKING CHANGE: Add flutter version constraint to be >=3.22.0. This will break for lower versions of Flutter.
