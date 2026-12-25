@@ -1,3 +1,8 @@
+## 3.1.1
+
+- Web build is WASM compatible.
+- Lint and formatting fixes.
+
 ## 3.1.0
 
 First release as `screenshot_ce`, a maintained fork of `screenshot` 3.0.0.

@@ -8,7 +8,7 @@ A maintained fork of [screenshot](https://pub.dev/packages/screenshot) by Sachin
 
 ```yaml
 dependencies:
-  screenshot_ce: ^3.1.0
+  screenshot_ce: ^3.1.1
 ```
 
 ```dart
