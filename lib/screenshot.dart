@@ -34,9 +34,10 @@ class ScreenshotController {
       pixelRatio: pixelRatio,
       delay: delay,
     );
+    if (content == null) return null;
     PlatformFileManager fileManager = PlatformFileManager();
 
-    return fileManager.saveFile(content!, directory, name: fileName);
+    return fileManager.saveFile(content, directory, name: fileName);
   }
 
   Future<Uint8List?> capture({
@@ -44,7 +45,7 @@ class ScreenshotController {
     Duration delay = const Duration(milliseconds: 20),
   }) {
     //Delay is required. See Issue https://github.com/flutter/flutter/issues/22308
-    return new Future.delayed(delay, () async {
+    return Future.delayed(delay, () async {
       ui.Image? image = await captureAsUiImage(
         delay: Duration.zero,
         pixelRatio: pixelRatio,
@@ -63,7 +64,7 @@ class ScreenshotController {
       {double? pixelRatio = 1,
       Duration delay = const Duration(milliseconds: 20)}) {
     //Delay is required. See Issue https://github.com/flutter/flutter/issues/22308
-    return new Future.delayed(delay, () async {
+    return Future.delayed(delay, () async {
       try {
         var findRenderObject =
             this._containerKey.currentContext?.findRenderObject();
@@ -80,7 +81,7 @@ class ScreenshotController {
         ui.Image image = await boundary.toImage(pixelRatio: pixelRatio ?? 1);
         return image;
       } catch (e) {
-        throw e;
+        rethrow;
       }
     });
   }
@@ -127,22 +128,6 @@ class ScreenshotController {
 
     Widget child = widget;
 
-    if (context != null) {
-      ///
-      ///Inherit Theme and MediaQuery of app
-      ///
-      ///
-      child = InheritedTheme.captureAll(
-        context,
-        MediaQuery(
-            data: MediaQuery.of(context),
-            child: Material(
-              child: child,
-              color: Colors.transparent,
-            )),
-      );
-    }
-
     final RenderRepaintBoundary repaintBoundary = RenderRepaintBoundary();
     final platformDispatcher = WidgetsBinding.instance.platformDispatcher;
     final fallBackView = platformDispatcher.views.first;
@@ -150,11 +135,32 @@ class ScreenshotController {
         context == null ? fallBackView : View.maybeOf(context) ?? fallBackView;
     Size logicalSize =
         targetSize ?? view.physicalSize / view.devicePixelRatio; // Adapted
-    Size imageSize = targetSize ?? view.physicalSize; // Adapted
 
-    assert(logicalSize.aspectRatio.toStringAsPrecision(5) ==
-        imageSize.aspectRatio
-            .toStringAsPrecision(5)); // Adapted (toPrecision was not available)
+    if (context != null) {
+      ///
+      ///Inherit Theme and MediaQuery of app
+      ///
+      child = InheritedTheme.captureAll(
+        context,
+        MediaQuery(
+            data: MediaQuery.maybeOf(context) ?? MediaQueryData.fromView(view),
+            child: Material(
+              child: child,
+              color: Colors.transparent,
+            )),
+      );
+    } else {
+      // Widgets that read MediaQuery would throw without this.
+      child = MediaQuery(data: MediaQueryData.fromView(view), child: child);
+    }
+
+    final TextDirection textDirection = (context != null
+            ? Directionality.maybeOf(context)
+            : null) ??
+        TextDirection.ltr;
+
+    // Capture at the screen density by default so the result is sharp.
+    final double effectivePixelRatio = pixelRatio ?? view.devicePixelRatio;
 
     final RenderView renderView = RenderView(
       view: view,
@@ -187,7 +193,7 @@ class ScreenshotController {
         RenderObjectToWidgetAdapter<RenderBox>(
             container: repaintBoundary,
             child: Directionality(
-              textDirection: TextDirection.ltr,
+              textDirection: textDirection,
               child: child,
             )).attachToRenderTree(
       buildOwner,
@@ -215,8 +221,8 @@ class ScreenshotController {
       ///
       isDirty = false;
 
-      image = await repaintBoundary.toImage(
-          pixelRatio: pixelRatio ?? (imageSize.width / logicalSize.width));
+      image?.dispose();
+      image = await repaintBoundary.toImage(pixelRatio: effectivePixelRatio);
 
       ///
       ///This delay sholud increas with Widget tree Size
@@ -248,14 +254,16 @@ class ScreenshotController {
       ///
     } while (isDirty && retryCounter >= 0);
     try {
-      /// Dispose All widgets
-      // rootElement.visitChildren((Element element) {
-      //   rootElement.deactivateChild(element);
-      // });
+      // Unmount the off-screen tree so its State objects and images are
+      // disposed.
+      rootElement.update(
+          RenderObjectToWidgetAdapter<RenderBox>(container: repaintBoundary));
       buildOwner.finalizeTree();
-    } catch (e) {}
+      pipelineOwner.rootNode = null;
+      pipelineOwner.dispose();
+    } catch (_) {}
 
-    return image; // Adapted to directly return the image and not the Uint8List
+    return image;
   }
 
   ///
@@ -326,7 +334,7 @@ class ScreenshotController {
       /// Calculate Size, and capture widget.
       ///
 
-      return widgetToUiImage(
+      return await widgetToUiImage(
         widget,
         targetSize: rootView.size,
         context: context,
@@ -354,23 +362,15 @@ class Screenshot extends StatefulWidget {
 
   @override
   State<Screenshot> createState() {
-    return new ScreenshotState();
+    return ScreenshotState();
   }
 }
 
-class ScreenshotState extends State<Screenshot> with TickerProviderStateMixin {
-  late ScreenshotController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = widget.controller;
-  }
-
+class ScreenshotState extends State<Screenshot> {
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      key: _controller._containerKey,
+      key: widget.controller._containerKey,
       child: widget.child,
     );
   }
