@@ -11,7 +11,7 @@ topics:
   - widget
 
 environment:
-  sdk: '>=2.12.0 <4.0.0'
+  sdk: ^3.4.0
   flutter: '>=3.22.0'
 
 # analyzer:
