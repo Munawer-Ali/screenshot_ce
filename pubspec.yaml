@@ -1,13 +1,14 @@
 name: screenshot_ce
 description: >-
   Maintained fork of screenshot. Capture any Flutter widget as an image, including widgets not on screen and long scrollable content, without memory leaks.
-version: 3.1.2
+version: 3.1.3
 repository: https://github.com/Munawer-Ali/screenshot_ce
 issue_tracker: https://github.com/Munawer-Ali/screenshot_ce/issues
 topics:
   - screenshot
   - image
   - capture
+  - share
   - widget
 
 environment:
@@ -59,3 +60,7 @@ flutter: null
 #
 # For details regarding fonts in packages, see
 # https://flutter.io/custom-fonts/#from-packages
+
+screenshots:
+  - description: 'A widget and the PNG captured from it'
+    path: screenshots/screenshot.png

@@ -4,11 +4,13 @@
 
 A maintained fork of [screenshot](https://pub.dev/packages/screenshot) by Sachin Ganesh. Capture any widget as an image, even widgets that are not on screen. The original has not been updated since May 2024; this fork keeps the same API and fixes memory leaks and blurry long captures.
 
+<img src="https://raw.githubusercontent.com/Munawer-Ali/screenshot_ce/main/screenshots/screenshot.png" width="360" alt="A widget and the PNG captured from it" />
+
 ## Switching from screenshot
 
 ```yaml
 dependencies:
-  screenshot_ce: ^3.1.1
+  screenshot_ce: ^3.1.3
 ```
 
 ```dart
