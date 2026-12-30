@@ -1,3 +1,7 @@
+## 3.1.2
+
+* Imports `package:flutter/widgets.dart` wherever Material isn't needed, so the package analyzes cleanly on Flutter 3.47+ (Material moving to `material_ui`) and still supports older Flutter versions.
+
 ## 3.1.1
 
 - Web build is WASM compatible.

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 // import 'package:path_provider/path_provider.dart';
 import 'dart:ui' as ui;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 

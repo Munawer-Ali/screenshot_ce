@@ -1,7 +1,7 @@
 name: screenshot_ce
 description: >-
   Maintained fork of screenshot. Capture any Flutter widget as an image, including widgets not on screen and long scrollable content, without memory leaks.
-version: 3.1.1
+version: 3.1.2
 repository: https://github.com/Munawer-Ali/screenshot_ce
 issue_tracker: https://github.com/Munawer-Ali/screenshot_ce/issues
 topics:
